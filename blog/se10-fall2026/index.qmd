@@ -69,3 +69,36 @@ problem.
   will find out right away if they bring the bug back
 
 </details>
+
+### Write, Run, React
+
+The chapter describes automated testing as three activities:
+
+1. **Write** tests as small pieces of code that set up an environment, call the
+   system with a known input, and check the result.
+2. **Run** those tests often, ideally on every change, through continuous
+   integration. Unlike human testers, machines never get bored of repeating the
+   same checks thousands of times a day.
+3. **React** to failures quickly. A team that lets broken tests pile up loses
+   the value of its suite, while a team that fixes a failing test within
+   minutes keeps confidence high.
+
+### Benefits of Testing Code
+
+Writing tests can take as long as writing the feature itself, so it may seem
+like testing slows a team down. Google found the opposite. The chapter lists
+these benefits:
+
+| Benefit | What it means for a team |
+|---|---|
+| **Less debugging** | Bugs are caught before code is submitted, and a test keeps paying off for the life of the project. |
+| **Confidence in changes** | Refactoring is safe because important behaviors are checked continuously. |
+| **Better documentation** | A clear, focused test shows exactly what the code does in one case. |
+| **Simpler reviews** | Reviewers can check that each case has a passing test instead of tracing it in their heads. |
+| **Thoughtful design** | Code that is hard to test is a sign of tight coupling or too many responsibilities. |
+| **Fast releases** | Teams can release with confidence, sometimes every day. |
+
+The "simpler reviews" benefit connects to our [SE9 post on Code
+Review](https://developerdevelopment.com/blog/se9-fall2026/). When a pull
+request includes tests for its edge cases, a reviewer can spend their attention
+on design instead of on whether the code runs at all.

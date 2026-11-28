@@ -102,3 +102,64 @@ The "simpler reviews" benefit connects to our [SE9 post on Code
 Review](https://developerdevelopment.com/blog/se9-fall2026/). When a pull
 request includes tests for its edge cases, a reviewer can spend their attention
 on design instead of on whether the code runs at all.
+
+### Test Size
+
+Google classifies every test along two separate dimensions. **Size** is about
+the resources a test needs to run, like memory, processes, and time. **Scope**
+is about how much code a test is meant to verify. These are related, but they
+are not the same thing.
+
+Google encourages engineers to write the smallest test that can check a piece
+of functionality. A test's size depends on how it runs, not on how many lines
+it has:
+
+| Size | Where it runs | What it may do |
+|---|---|---|
+| **Small** | a single process (often a single thread) | no sleeping, no disk or network access, no other blocking calls |
+| **Medium** | a single machine | multiple processes and threads, blocking calls, network calls to `localhost` only |
+| **Large** | anywhere, including multiple machines | network calls to remote systems |
+
+Google uses sizes instead of the usual labels "unit" and "integration" because
+the qualities it cares about most are **speed** and **determinism**. A small
+test cannot reach the main sources of slowness and randomness, such as the
+network or the disk, so it is very hard to accidentally make it slow or flaky.
+When a small test needs a heavy dependency like a database, it uses a test
+double instead. Google even enforces these limits in its infrastructure. For
+example, Java tests tagged as small fail if they try to open a network
+connection.
+
+**Is a test that uses pytest's `tmp_path` fixture to write a file small or
+medium?**
+
+<details> <summary>Click to Expand for the Answer</summary>
+
+* by Google's definition, it is medium, because it performs disk I/O
+* the chapter does allow one exception: a small test may use a file system if
+  it is a hermetic, in-memory implementation
+
+</details>
+
+### Flaky Tests Are Expensive
+
+A **flaky test** fails sometimes even though nothing about the code changed.
+The chapter gives a memorable example: if each of 10,000 tests has just a 0.1%
+chance of failing when it should pass, a team will investigate about 10 flakes
+every day. Rerunning failed tests can hide the problem for a while, but it only
+trades CPU time for engineering time and delays fixing the root cause.
+
+The bigger danger is lost trust. Google's experience is that as flakiness
+approaches 1%, engineers stop reacting to failures and the suite loses its
+value. Google's own flaky rate hovers around 0.15%, which still means
+thousands of flakes every day, so it actively spends engineering hours fixing
+them. Most flakes come from nondeterminism such as clock time, thread
+scheduling, and network latency.
+
+### Properties Every Test Should Have
+
+Whatever its size, a test should be **hermetic**. It should contain everything
+it needs to set up, run, and tear down its environment, and it should not
+depend on outside state such as a shared database or the order in which tests
+run. A test should also be "obvious upon inspection." Because nobody writes
+tests for their tests, the chapter strongly discourages conditionals and loops
+inside a test, since any extra logic is a place for a bug to hide.

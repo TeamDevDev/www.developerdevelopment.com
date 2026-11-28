@@ -163,3 +163,90 @@ depend on outside state such as a shared database or the order in which tests
 run. A test should also be "obvious upon inspection." Because nobody writes
 tests for their tests, the chapter strongly discourages conditionals and loops
 inside a test, since any extra logic is a place for a bug to hide.
+
+### Test Scope and the Test Pyramid
+
+Scope describes how much code a test validates. Narrow-scoped tests, usually
+called **unit tests**, check one class or method. Medium-scoped tests, or
+**integration tests**, check how a few components work together, like a server
+and its database. Large-scoped tests, such as **end-to-end** or **system
+tests**, check how many parts of a system behave together.
+
+As a rough guideline, Google aims for about 80% unit tests, 15% integration
+tests, and 5% end-to-end tests. This mix forms a pyramid, a version of the test
+pyramid that Mike Cohn described. Unit tests make a strong base because they
+are fast, stable, and make failures easy to diagnose. The chapter warns about
+two shapes to avoid:
+
+```{mermaid}
+flowchart LR
+    P["Pyramid<br/>many unit tests,<br/>fewer integration tests,<br/>few end-to-end tests"]
+    C["Ice cream cone<br/>many end-to-end tests,<br/>few unit tests"]
+    H["Hourglass<br/>many unit and end-to-end tests,<br/>few integration tests"]
+```
+
+* the **ice cream cone** often appears in prototypes rushed to production, and
+  its suites are slow, unreliable, and hard to work with
+* the **hourglass** often comes from tight coupling that makes it hard to set up
+  individual dependencies, so failures show up only in slow end-to-end tests
+
+Our `testpyramid` tool, described at the end of this post, measures this shape
+for a real suite. When we ran it on GatorGrade's tests, it found 844 test
+functions. About 77% were small and about 23% were medium, with no large
+tests:
+
+```text
+Found 844 test functions
+
+size     count   share  target  bar
+large        0    0.0%      5%  ..............................
+medium     192   22.7%     15%  #######.......................
+small      652   77.3%     80%  #######################.......
+
+Shape: pyramid
+```
+
+That is close to Google's target, which matches our experience that
+GatorGrade's suite runs quickly on our laptops. Almost all of the medium tests
+use pytest's `tmp_path` fixture to create files, which makes sense for a tool
+whose job is to run checks on the files in a project.
+
+### The Beyoncé Rule
+
+When new hires ask what they should test, Google's answer is to test everything
+you do not want to break. The chapter calls this the **Beyoncé Rule**: "If you
+liked it, then you shoulda put a test on it." This includes correctness,
+performance, accessibility, and security. It also includes how a system handles
+failure. Instead of waiting for a real outage, teams should write tests that
+simulate errors, such as exceptions in unit tests or injected delays and
+failures in integration tests.
+
+The rule matters most for infrastructure teams that change code across the
+whole company. If their change passes all of your tests but still breaks your
+product, the missing test is your responsibility.
+
+### A Note on Code Coverage
+
+Our [FB2 post on
+Coverage](https://developerdevelopment.com/blog/fb2-fall2026/) showed how to
+measure which lines a test suite executes. The chapter warns against treating
+that number as the goal. Coverage only shows that a line ran, not that a test
+checked its result. Coverage targets also tend to backfire: a team that sets an
+80% bar often starts treating it as a ceiling instead of a floor.
+
+Instead, the chapter suggests asking broader questions. Will everything our
+users expect to work keep working? Will we catch breaking changes in our
+dependencies? Are our tests stable? Our [FB4 post on Mutation
+Analysis](https://developerdevelopment.com/blog/fb4-fall2026/) offers one more
+concrete check, since a mutant that survives shows code that runs during tests
+but is never really verified.
+
+**If our project has 100% coverage, does that mean it is well tested?**
+
+<details> <summary>Click to Expand for the Answer</summary>
+
+* no, because a test can run every line without asserting anything useful
+* coverage is best used to find code that is not tested at all, not to prove
+  that tested code is correct
+
+</details>

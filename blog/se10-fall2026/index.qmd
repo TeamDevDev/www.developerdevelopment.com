@@ -1,0 +1,26 @@
+---
+author: [Lukas Deemer, Alexander Goddard]
+title: 'Testing Overview and Unit Testing'
+date: '2026-11-30'
+date-format: long
+categories: [post, professional development, software engineering]
+description: <em>Why does Google treat automated testing as everyone's job?</em>
+toc: true
+page-layout: full
+---
+
+## Overview
+
+This blog post discusses the [Testing
+Overview](https://abseil.io/resources/swe-book/html/ch11.html) and [Unit
+Testing](https://abseil.io/resources/swe-book/html/ch12.html) chapters in the
+[Software Engineering at Google book](https://abseil.io/resources/swe-book).
+Chapter 11, written by Adam Bender, explains why Google made developer-driven,
+automated testing a core part of its engineering culture and how it organizes a
+test suite by the **size** and **scope** of each test. Chapter 12, written by
+Erik Kuefler, looks closely at the most common kind of test at Google, the unit
+test, and at the habits that keep unit tests maintainable. Along the way, we
+connect these ideas to our work on GatorGrade and introduce `testpyramid`, a
+command-line tool that checks a pytest suite against Chapter 11's advice.
+
+## Testing Overview

@@ -250,3 +250,64 @@ but is never really verified.
   that tested code is correct
 
 </details>
+
+### Testing at Google Scale
+
+Google keeps almost all of its code, more than two billion lines, in a single
+monorepo. Close to 25 million lines change every week, about half of them from
+automated systems, and almost no teams use branches. Every change goes straight
+to the head of the repository, so Google relies on its continuous integration
+system and its Test Automation Platform (TAP) to keep the codebase working.
+
+At this scale, poorly written tests become a burden. **Brittle tests** that
+over-specify results, often through overuse of mock objects, can break when
+someone makes an unrelated change. Slow tests get run less often, and some
+engineers even skip them entirely. One common cause of slowness is calling
+functions like `sleep()` to wait for something to happen. The chapter suggests
+polling for the expected state with a timeout instead. Its overall advice is to
+treat tests like production code: reward engineers for solid tests and invest
+in tools that make bad tests harder to write.
+
+### How Google Changed Its Testing Culture
+
+Until 2005, testing at Google was more of a curiosity than a practice. A group
+of volunteers called the **Testing Grouplet** changed that with three
+initiatives:
+
+1. **Orientation classes** taught every new hire about automated testing and
+   presented it as standard practice. Within a year or two, engineers who had
+   learned to test outnumbered those who had not.
+2. **Test Certified** gave teams five levels of concrete steps to improve,
+   starting with setting up a continuous build and classifying tests by size.
+   A dashboard showing each team's level created friendly competition, and the
+   program helped more than 1,500 projects before a tool called Project Health
+   (pH) replaced it in 2015.
+3. **Testing on the Toilet** started as a joke in 2006, with one-page testing
+   tips posted in restroom stalls. It became the longest-running and most
+   influential of the three initiatives.
+
+Notably, the Grouplet chose not to ask leadership for a testing mandate. It
+believed that successful ideas would spread on their own, and that engineers
+who chose to write tests would keep doing so without being forced.
+
+**Why might a mandate have worked worse than orientation classes and Testing
+on the Toilet?**
+
+<details> <summary>Click to Expand for the Answer</summary>
+
+* a mandate would have clashed with Google's engineering culture and could
+  have slowed progress
+* engineers who understand why tests help keep writing good ones, while
+  engineers who are only following a rule may write tests that just satisfy it
+
+</details>
+
+### The Limits of Automated Testing
+
+Not everything can be automated. Judging the quality of search results or of
+audio and video still needs people, and humans are better at creative work like
+finding complex security vulnerabilities. The chapter calls this kind of work
+**exploratory testing**: treating the application as a puzzle to break. Once
+an exploratory tester finds a problem, the team should add an automated test so
+the problem never returns. Automating the well-understood behaviors frees human
+testers to focus on the areas where they add the most value.

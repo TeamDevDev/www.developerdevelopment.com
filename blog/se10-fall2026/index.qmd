@@ -311,3 +311,44 @@ finding complex security vulnerabilities. The chapter calls this kind of work
 an exploratory tester finds a problem, the team should add an automated test so
 the problem never returns. Automating the well-understood behaviors frees human
 testers to focus on the areas where they add the most value.
+
+<!-- Chapter 12 (Unit Testing) sections by Alexander Goddard go here. -->
+
+## Action Items
+
+Chapter 11 suggests several changes to how we test our class projects:
+
+- **Start** running our full test suite on every pull request in continuous
+  integration and fixing a failing test before merging anything else, so that
+  failures never pile up.
+- **Start** adding a regression test with every bug fix, as we did for
+  GatorGrade issue #226, so that the Beyoncé Rule protects the behaviors we
+  care about.
+- **Stop** using `sleep()` to wait for results in tests. Instead, use test
+  doubles or poll for the expected state with a timeout.
+- **Stop** treating a coverage percentage as proof that our code is tested well,
+  and check what our tests actually assert.
+- **Continue** writing mostly small, fast unit tests, and use `testpyramid` to
+  check that our suites keep a pyramid shape as the projects grow.
+
+::: {.callout-note appearance="minimal" title="Open-Source Tool for Software Engineers" collapse="false"}
+
+Our team built `testpyramid`, a dependency-free Python command-line tool that
+checks a pytest suite against the ideas in Chapter 11.
+
+The `scan` command reads test files with Python's `ast` module, without running
+them, and sorts each test into one of Google's three sizes. A test that calls a
+remote URL is large, while one that touches the disk, sleeps, or starts a
+subprocess is medium. The tool then compares the suite with Google's 80/15/5
+mix and reports whether it is shaped like a pyramid, an ice cream cone, or an
+hourglass. It also lists tests that call `sleep()` and tests that contain loops
+or conditionals. The `flakes` command uses the chapter's flaky test math to
+estimate how many flakes a suite will produce each day and how many engineering
+hours they will cost.
+
+You can view the project here: [testpyramid on
+GitHub](https://github.com/MIXER-Lukas1950/testpyramid).
+
+:::
+
+{{< include /_back-blog.qmd >}}

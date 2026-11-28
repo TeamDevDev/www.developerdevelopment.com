@@ -24,3 +24,48 @@ connect these ideas to our work on GatorGrade and introduce `testpyramid`, a
 command-line tool that checks a pytest suite against Chapter 11's advice.
 
 ## Testing Overview
+
+### Why Do We Write Tests?
+
+Catching bugs is only part of the reason to test. The chapter argues that an
+equally important reason is to make change safe. When a project has a suite of
+automated tests, engineers can add features, refactor, or redesign a system and
+find out within minutes whether they broke something. Writing tests also
+improves design, since a test is the first "user" of new code. If code is hard
+to test, it often has too many responsibilities or depends too tightly on
+something like a database.
+
+The simplest test has four parts: a single behavior to check, a specific input,
+an observable output, and a controlled environment such as one isolated
+process. Hundreds or thousands of these simple tests together form a **test
+suite** that tells a team whether the whole product still works as intended.
+
+### The Story of the Google Web Server
+
+In Google's early days, engineers mostly relied on being smart to get software
+right. The Google Web Server (GWS), which serves Google Search queries, showed
+where that leads. By 2005, more than 80% of its production pushes contained
+user-facing bugs that had to be rolled back. The tech lead responded by
+requiring that every new code change include tests that would run
+continuously. Within a year, emergency pushes dropped by half, even though the
+team was making more changes than ever.
+
+The key lesson is that programmer ability alone cannot prevent defects at
+scale. The chapter imagines a team of 100 excellent engineers who each write
+only one bug a month. Together, they still create about five new bugs every
+workday. A test, unlike a debugging session, is a shared resource: once one
+engineer writes it, everyone on the team benefits every time it catches a
+problem.
+
+**How does the GWS story relate to the bugs we have fixed in GatorGrade?**
+
+<details> <summary>Click to Expand for the Answer</summary>
+
+* when our team fixed [issue
+  #226](https://github.com/GatorEducator/gatorgrade/issues/226), the bug only
+  appeared on Windows, so none of us would have caught it by running the tool
+  by hand on our own laptops
+* adding tests for the fix means the next contributor who touches path handling
+  will find out right away if they bring the bug back
+
+</details>

@@ -1,0 +1,18 @@
+---
+author: [Alexander Goddard, Lucas , Gregory M. Kapfhammer]
+title: 'Testing'
+date: '2023-11-27'
+date-format: long
+categories: [post, professional development, software engineering]
+description: <em>How can our team effectively test code?</em>
+toc: true
+page-layout: full
+---
+
+## Overview
+
+## Summary
+
+## Reflection
+
+{{< include /_back-blog.qmd >}}

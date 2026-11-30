@@ -1,5 +1,5 @@
 ---
-author: [Alexander Goddard, Lucas, Gregory M. Kapfhammer]
+author: [Alexander Goddard, Lukas Deemer, Gregory M. Kapfhammer]
 title: 'Unit Testing'
 date: '2026-11-29'
 date-format: long

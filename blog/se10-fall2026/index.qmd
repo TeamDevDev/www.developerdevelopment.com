@@ -1,5 +1,5 @@
 ---
-author: [Lukas Deemer, Alexander Goddard]
+author: [Lukas Deemer, Alexander Goddard, Gregory M. Kapfhammer]
 title: 'Testing Overview and Unit Testing'
 date: '2026-11-30'
 date-format: long
@@ -312,7 +312,92 @@ an exploratory tester finds a problem, the team should add an automated test so
 the problem never returns. Automating the well-understood behaviors frees human
 testers to focus on the areas where they add the most value.
 
-<!-- Chapter 12 (Unit Testing) sections by Alexander Goddard go here. -->
+### Unit Tests and Engineering Productivity
+
+A unit test validates a relatively narrow part of a system, such as a class or
+method. Although unit tests are usually small and fast, Google emphasizes that
+scope and size are different: a unit test can still consume significant time or
+exercise more code than one might expect. The main benefit is a short feedback
+loop. Fast, deterministic tests let engineers run them frequently, isolate
+problems, and make changes with greater confidence.
+
+Unit tests also improve test coverage, demonstrate intended behavior, and can
+serve as executable examples. Because maintainability becomes a larger concern
+as a codebase grows, the chapter treats test quality as engineering work rather
+than as a task to complete after implementation.
+
+### Brittle and Unclear Tests
+
+A **brittle test** fails after an unrelated or harmless change. For example, a
+test may depend on private state or the exact order of internal method calls.
+After a refactoring, that test fails even though public behavior has not
+changed. Individual brittle tests are manageable in a small project, but in a
+large suite they create repeated maintenance work and undermine trust.
+
+An **unclear test** may pass or fail, but an engineer cannot quickly explain
+why. It may hide important setup in helpers, omit meaningful input values, or
+produce a failure message without enough context. Clarity is especially important
+because tests often outlive their original authors.
+
+**What makes an ideal unit test?**
+
+<details>
+<summary>Click to Expand for the Answer</summary>
+
+The ideal test changes only when the system's required behavior changes. It
+survives refactoring and the addition of unrelated features, but it still detects
+new bugs and missing behaviors. It is also fast, deterministic, and focused enough
+that a failure identifies a real problem rather than a test implementation detail.
+
+</details>
+
+### Preventing Brittle Tests
+
+The chapter divides common production changes into refactorings, new features,
+bug fixes, and behavior changes. Existing tests should normally remain unchanged
+after a refactoring, new feature, or bug fix. A bug fix should add a missing test,
+while a feature or behavior change should add or update tests only when the
+required behavior actually changes.
+
+Google recommends testing through public APIs when possible. Public APIs provide
+a stable description of behavior, so tests do not need to know about private
+fields or implementation structure. Tests should also verify resulting **state**,
+such as the value a method returns or data visible to a caller, instead of merely
+checking which internal methods were called. Interaction testing is useful only
+when the interaction itself is the behavior under test.
+
+### Writing Clear Tests
+
+A clear test immediately communicates its purpose and explains the reason for a
+failure. The chapter suggests that test code should be complete but concise:
+include all necessary setup and inputs, but omit irrelevant details that hide
+what matters. A useful test often follows a descriptive Arrange-Act-Assert
+structure, without adding control flow or complex logic that makes the test
+difficult to check.
+
+Descriptive test names matter, especially when a suite contains many cases. A
+name such as `rejects_negative_balance_when_account_is_frozen` communicates
+more than `test_account`. Failure messages should include the actual and expected
+values and, where useful, the relevant inputs. This turns a red test into a
+diagnostic rather than a puzzle.
+
+The chapter also distinguishes between test behavior and test methods. Tests
+should describe externally meaningful behavior instead of mirroring a method's
+code structure. This supports more stable tests and makes the suite useful as
+behavioral documentation.
+
+**When should tests duplicate setup code instead of using an abstraction?**
+
+<details>
+<summary>Click to Expand for the Answer</summary>
+
+A test can benefit from DAMP—descriptive and meaningful phrases—even when doing
+so repeats setup code that would be avoided in production. DRY helps production
+code share implementation, but test code needs to remain easy to read on its own.
+A small, meaningful helper is useful when it removes irrelevant setup; a helper
+that hides the input or expected behavior makes a test less clear.
+
+</details>
 
 ## Action Items
 

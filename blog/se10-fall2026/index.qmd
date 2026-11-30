@@ -1,18 +1,158 @@
 ---
-author: [Alexander Goddard, Lucas , Gregory M. Kapfhammer]
-title: 'Testing'
-date: '2023-11-27'
+author: [Alexander Goddard, Lucas, Gregory M. Kapfhammer]
+title: 'Unit Testing'
+date: '2026-11-29'
 date-format: long
 categories: [post, professional development, software engineering]
-description: <em>How can our team effectively test code?</em>
+description: <em>How can unit tests remain useful as code changes?</em>
 toc: true
 page-layout: full
 ---
 
 ## Overview
 
+This blog post discusses the
+[Unit Testing](https://abseil.io/resources/swe-book/html/ch12.html) chapter in
+[Software Engineering at Google](https://abseil.io/resources/swe-book). The
+chapter explains that a unit test is valuable only when it gives engineers fast,
+reliable, and understandable feedback. It therefore focuses on two important
+qualities: tests must resist unrelated change, and they must make failures easy
+to diagnose.
+
+The central idea is that maintainability matters as much as correctness. A test
+suite is not successful simply because it finds bugs today. It is successful
+when engineers can continue to run it, trust it, understand it, and change it
+for many years.
+
 ## Summary
 
+### Unit Tests and Engineering Productivity
+
+A unit test validates a relatively narrow part of a system, such as a class or
+method. Although unit tests are usually small and fast, Google emphasizes that
+scope and size are different: a unit test can still consume significant time or
+exercise more code than one might expect. The main benefit is a short feedback
+loop. Fast, deterministic tests let engineers run them frequently, isolate
+problems, and make changes with greater confidence.
+
+Unit tests also improve test coverage, demonstrate intended behavior, and can
+serve as executable examples. Because maintainability becomes a larger concern
+as a codebase grows, the chapter treats test quality as engineering work rather
+than as a task to complete after implementation.
+
+### Brittle and Unclear Tests
+
+A **brittle test** fails after an unrelated or harmless change. For example, a
+test may depend on private state or the exact order of internal method calls.
+After a refactoring, that test fails even though public behavior has not
+changed. Individual brittle tests are manageable in a small project, but in a
+large suite they create repeated maintenance work and undermine trust.
+
+An **unclear test** may pass or fail, but an engineer cannot quickly explain
+why. It may hide important setup in helpers, omit meaningful input values, or
+produce a failure message without enough context. Clarity is especially important
+because tests often outlive their original authors.
+
+**What makes an ideal unit test?**
+
+<details>
+<summary>Click to Expand for the Answer</summary>
+
+The ideal test changes only when the system's required behavior changes. It
+survives refactoring and the addition of unrelated features, but it still detects
+new bugs and missing behaviors. It is also fast, deterministic, and focused enough
+that a failure identifies a real problem rather than a test implementation detail.
+
+</details>
+
+### Preventing Brittle Tests
+
+The chapter divides common production changes into refactorings, new features,
+bug fixes, and behavior changes. Existing tests should normally remain unchanged
+after a refactoring, new feature, or bug fix. A bug fix should add a missing test,
+while a feature or behavior change should add or update tests only when the
+required behavior actually changes.
+
+Google recommends testing through public APIs when possible. Public APIs provide
+a stable description of behavior, so tests do not need to know about private
+fields or implementation structure. Tests should also verify resulting **state**,
+such as the value a method returns or data visible to a caller, instead of merely
+checking which internal methods were called. Interaction testing is useful only
+when the interaction itself is the behavior under test.
+
+### Writing Clear Tests
+
+A clear test immediately communicates its purpose and explains the reason for a
+failure. The chapter suggests that test code should be complete but concise:
+include all necessary setup and inputs, but omit irrelevant details that hide
+what matters. A useful test often follows a descriptive Arrange-Act-Assert
+structure, without adding control flow or complex logic that makes the test
+difficult to check.
+
+Descriptive test names matter, especially when a suite contains many cases. A
+name such as `rejects_negative_balance_when_account_is_frozen` communicates
+more than `test_account`. Failure messages should include the actual and expected
+values and, where useful, the relevant inputs. This turns a red test into a
+diagnostic rather than a puzzle.
+
+The chapter also distinguishes between test behavior and test methods. Tests
+should describe externally meaningful behavior instead of mirroring a method's
+code structure. This supports more stable tests and makes the suite useful as
+behavioral documentation.
+
+**When should tests duplicate setup code instead of using an abstraction?**
+
+<details>
+<summary>Click to Expand for the Answer</summary>
+
+A test can benefit from DAMP—descriptive and meaningful phrases—even when doing
+so repeats setup code that would be avoided in production. DRY helps production
+code share implementation, but test code needs to remain easy to read on its own.
+A small, meaningful helper is useful when it removes irrelevant setup; a helper
+that hides the input or expected behavior makes a test less clear.
+
+</details>
+
 ## Reflection
+
+Unit testing changes the way we treat software engineering work. A test is not
+valuable because it executes code; it is valuable because it gives evidence that
+an implementation satisfies a behavior and gives maintainers a trustworthy
+signal when something changes. That perspective also applies to fuzzing. A
+fuzzer can generate many inputs, but the project still needs a clear target,
+deterministic expectations, and useful failures. Otherwise, the suite may find
+crashes but make it difficult to identify the defect or distinguish a real bug
+from an invalid test assumption.
+
+For our fuzzing project, chapter 12 reinforces several practices. We should test
+public behaviors rather than implementation details. Small, repeatable tests
+should cover important parsing, validation, and transformation cases, and our
+fuzzer-generated cases should report enough information to reproduce a failure.
+Tests should be written for user-visible results instead of for the internal
+steps a runner happens to use. This is especially important because fuzzing finds
+edge cases that developers may not naturally imagine.
+
+The chapter's distinction between brittle and unclear tests is also directly
+useful during code review. A review should not only ask whether a test passes.
+It should ask whether the test would survive a refactoring, whether another
+engineer could determine why it failed, and whether it verifies the behavior that
+matters. These questions help us avoid a large suite that is expensive to
+maintain and difficult to trust.
+
+## Action Items
+
+Our team will apply the following practices when writing tests:
+
+- Test public behavior and resulting state before checking implementation details.
+- Use descriptive names and explicit expected values for failures.
+- Keep setup and assertions readable even if a small amount of code is repeated.
+- Add a focused regression test whenever a bug or fuzzing crash reveals a missing
+  behavior.
+- Review whether existing tests truly protect behavior or merely preserve the
+  current implementation.
+
+The resulting test suite should be fast enough to run often, narrow enough to
+diagnose quickly, and stable enough that normal changes do not create unrelated
+failures.
 
 {{< include /_back-blog.qmd >}}

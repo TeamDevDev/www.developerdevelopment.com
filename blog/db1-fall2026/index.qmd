@@ -242,23 +242,146 @@ A breakpoint is a *condition at a location*: it triggers when execution reaches 
 
 ## How Debuggers Work
 
-**TODO (Jake):** Write the "How Debuggers Work" section.
+The "How Debuggers Work" chapter shows that an interactive debugger is a tracer that can stop. Its `Debugger` class extends `Tracer`. On each line it checks `stop_here()`, which is true when the debugger is *stepping* or when the current line has a breakpoint. When it stops, it reads commands from the user until a command such as `step` or `continue` lets the program run again.
 
-<!-- Jake: debugger as a tracer that stops for commands; command dispatcher (`do_<name>`); break, step, print, list, continue. -->
+The commands are handled by a **command dispatcher**. A method named `NAME_command` implements the command `NAME`, and `execute()` uses `getattr()` to find the method for whatever the user typed. Adding a command therefore means adding one method, and each method's docstring doubles as its `help` text. The following version is simplified from the book's code. Because the site's build cannot type commands, it reads them from a list instead of calling `input()`:
+
+```{python}
+class Debugger(Tracer):
+    def __init__(self, commands, **kwargs):
+        super().__init__(**kwargs)
+        self.commands = list(commands)
+        self.stepping = True
+        self.breakpoints = set()
+
+    def traceit(self, frame, event, arg):
+        line = frame.f_lineno - frame.f_code.co_firstlineno
+        if event != "line" or not (self.stepping or line in self.breakpoints):
+            return
+        self.frame = frame
+        source = linecache.getline(frame.f_code.co_filename, frame.f_lineno)
+        print(f"{line:2} {source.rstrip()}")
+        self.interact = True
+        while self.interact and self.commands:
+            command = self.commands.pop(0)
+            print(f"(debugger) {command}")
+            name, _, arg = command.partition(" ")
+            getattr(self, f"{name}_command")(arg)
+
+    def step_command(self, arg):
+        """Execute up to the next line"""
+        self.stepping, self.interact = True, False
+
+    def continue_command(self, arg):
+        """Resume execution until the next breakpoint"""
+        self.stepping, self.interact = False, False
+
+    def break_command(self, arg):
+        """Set a breakpoint in the given line"""
+        self.breakpoints.add(int(arg))
+
+    def print_command(self, arg):
+        """Print the value of an expression"""
+        print(eval(arg, None, dict(self.frame.f_locals)))
+
+    def quit_command(self, arg):
+        """Clear all breakpoints and finish execution"""
+        self.breakpoints.clear()
+        self.continue_command(arg)
+
+with Debugger(["break 11", "continue", "print c, tag, quote",
+               "step", "print quote", "quit"]):
+    result = remove_html_markup('"<b>foo</b>"')
+```
+
+The debugger stops at the first line because it starts out stepping. We set a breakpoint on the defect and continue. At the breakpoint, `print` shows that `c` is a quotation mark while `tag` is `False`, and after one `step`, `quote` is `True`. Unlike a trace, the debugger lets us decide what to inspect next based on what we just saw. The book's version adds `list` to show the source, `delete` to remove breakpoints and `help` to list the commands from their docstrings.
 
 ## Asserting Expectations
 
-**TODO (Jake):** Write the "Asserting Expectations" section.
+Tracing and debugging both rely on a human to notice when the state is wrong. The "Asserting Expectations" chapter has the computer do this instead. An `assert` statement checks a condition at runtime and stops the program with an `AssertionError` as soon as the condition is false. A test checks one run, but an assertion in the code checks *every* run that reaches it.
 
-<!-- Jake: assertions, preconditions, postconditions, invariants; checking early; no side effects in assertions. -->
+The chapter uses assertions in three ways:
+
+- A **precondition** at the start of a function checks what the caller must provide. If it fails, the caller is at fault.
+- A **postcondition** at the end of a function checks its result. If it fails, the function itself is at fault.
+- A **data invariant** checks that an object's state stays valid. The chapter's `Time` class has a `repOK()` method that checks, for example, that hours stay between 0 and 23, and calls it after every change.
+
+The following `square_root()` from the chapter has a precondition and a postcondition. The postcondition uses `math.isclose()` because floating-point results are rarely exact. We also add a **partial check** to `remove_html_markup()`. It cannot say what the right output is, but it can say that the output should contain no `<` or `>`:
+
+```{python}
+import math
+
+def square_root(x):
+    assert x >= 0, "x must not be negative"  # precondition
+    approx, guess = None, x / 2
+    while approx != guess:
+        approx, guess = guess, (guess + x / guess) / 2
+    assert math.isclose(approx * approx, x)  # postcondition
+    return approx
+
+def checked_remove(s):
+    out = remove_html_markup(s)
+    assert '<' not in out and '>' not in out, f"markup left in {out!r}"
+    return out
+
+for call in [lambda: square_root(2), lambda: square_root(-1),
+             lambda: checked_remove('"<b>foo</b>"'),
+             lambda: checked_remove('<b>"foo"</b>')]:
+    try:
+        print(repr(call()))
+    except AssertionError as error:
+        print("AssertionError:", error)
+```
+
+The precondition rejects `-1`, and the partial check catches the input whose tags survive. It misses `'<b>"foo"</b>'`, though, because that output is wrong without containing any markup. Partial checks are cheap to write, but they only catch some failures. Our comparison section later goes further by checking an invariant before *every* line, which finds the defect itself.
+
+Python skips all assertions when it runs with the `-O` (optimize) flag, so an assertion must never do work the program depends on:
+
+```{python}
+import subprocess
+
+code = "assert 2 + 2 == 5; print('assertion skipped')"
+run = subprocess.run([sys.executable, "-O", "-c", code],
+                     capture_output=True, text=True)
+print(run.stdout)
+```
+
+For the same reason, assertions should not have side effects and should not replace real error handling, such as checking user input. The chapter also covers *system invariants*, such as tools like Valgrind and memory sanitizers that check every memory access in C programs. Since assertions cost time, it suggests keeping cheap checks on in production and turning off expensive ones first.
 
 ## Debugging Performance Issues
 
-**TODO (Jake):** Write the "Debugging Performance Issues" section.
+A program can also fail by being too slow. The "Debugging Performance Issues" chapter's main rule is to **measure before optimizing**, because the slow part is often not where we expect it. It describes two ways to measure:
 
-<!-- Jake: measure before optimizing; instrumenting vs. sampling profilers. -->
+- An **instrumenting** profiler, such as Python's `cProfile`, records the time at the entry and exit of every function or line. It is precise but slow, since it is a tracer.
+- A **sampling** profiler, such as `scalene`, interrupts the program at regular intervals and records where it is. It is much cheaper but only gives estimates, so it needs a long-running program to collect enough samples.
 
+The chapter's `PerformanceDebugger` is an instrumenting profiler built on the tracer, and it reports the share of time each line takes. The following `LineTimer` is a small version of it. On every event, it adds the time since the previous line event to that previous line, and then it prints the three lines with the largest share of 100 calls:
 
+```{python}
+import time
+from collections import Counter
+
+class LineTimer(Tracer):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.time, self.last = Counter(), None
+
+    def traceit(self, frame, event, arg):
+        now = time.perf_counter()
+        if self.last:
+            self.time[self.last[0]] += now - self.last[1]
+        line = frame.f_lineno - frame.f_code.co_firstlineno
+        self.last = (line, now) if event == "line" else None
+
+with LineTimer() as timer:
+    for _ in range(100):
+        remove_html_markup('<b>foo</b>')
+total = sum(timer.time.values())
+for line, seconds in timer.time.most_common(3):
+    print(f"line {line:2}: {seconds / total:.0%} of the time")
+```
+
+The loop header (line 5) and the comparisons on lines 6 and 8 take the largest shares, because every character passes through them, although the exact shares vary from run to run. Since the profiler is itself a tracer, the times it reports include its own overhead, which is the cost of instrumenting that a sampling profiler avoids. Once the measurements show where the time goes, the chapter recommends improving the algorithm or the data structures there, rather than tuning code that barely runs. It also shows that delta debugging can reduce an input that makes a function slow, by treating "takes longer than a time limit" as the failure.
 
 ## Comparing Observation Techniques
 
@@ -332,15 +455,22 @@ The invariant checker finds the defect line without any human input, so it could
 
 ## Action Items
 
-**TODO (Jake):** Write the "Action Items" section.
+These action items apply what we learned from Part II to our own development and to the course's long-term software projects:
 
-<!-- Required by the syllabus: Stop doing / Start doing / Keep doing, with connections to the course projects. Not yet assigned to either author. -->
+- **Stop** relying on `print()` statements as our main way to find bugs. They are slow to add and remove, show only what we guessed in advance, and sometimes end up in commits by accident.
+- **Start** writing preconditions, postconditions and data invariants into the project code, so that a fault is caught where it enters the state instead of where it becomes visible. We should also use a debugger with breakpoints and watchpoints, such as the one in VS Code, when a test fails for a reason we cannot see.
+- **Start** measuring with a profiler before optimizing any slow part of a project, and include the profile in the pull request so that reviewers can see the reason for the change.
+- **Keep** reducing failure-inducing inputs, as in our FB9 summary, before observing an execution, because a smaller input produces a shorter trace to read.
+- **Keep** checking that assertions have no side effects and do not replace error handling, since running Python with `-O` removes them.
 
 ## Lessons Learned
 
-**TODO (Jake):** Write the "Lessons Learned" section.
-
-<!-- Jake: 4-6 bullets spanning all chapters. -->
+- Debugging means following a chain from a defect in the code, through faults in the program state, to a visible failure, and observing the execution is how we follow that chain backward.
+- Python's `sys.settrace()` hook lets us observe any variable at any line without editing the program, and tracers, debuggers, assertion checkers and profilers can all be built on it.
+- Breakpoints and watchpoints keep a trace small enough to read, while instrumenting the code keeps it fast enough to use.
+- A debugger is a tracer that stops for commands, and a command dispatcher makes it easy to extend.
+- Assertions let the computer check our expectations in every run, but they must not have side effects, because they can be turned off.
+- Performance problems need measurement first, with instrumenting profilers giving precise results and sampling profilers giving cheaper estimates.
 
 ::: {.callout-note appearance="minimal" title="Open-Source Tool for Software Engineers" collapse="false"}
 

@@ -1,5 +1,5 @@
 ---
-author: [Dylan DeLong-Headley, Jake McCallen, Gregory M. Kapfhammer]
+author: [Dylan DeLong-Headley, Gregory M. Kapfhammer]
 title: 'Debugging and Observing Executions'
 date: '2026-12-02'
 date-format: long

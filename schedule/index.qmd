@@ -24,7 +24,7 @@ toc: true
 - **Module Three**: *Advanced Software Engineering Knowledge and Skills*
   - **Weeks Eleven through Fifteen**: Enhance your technical and professional skills
   - **Week Sixteen**:
-    - **Wednesday, December 8, 2026 at 7:00 PM**:
+    - **Tuesday, December 8, 2026 at 7:00 PM**:
       - **Details**: Final Examination (Exam Code F)
       - **Demonstrate technical and professional skills in software engineering**:
         - *Technical Skill Assessment*:
